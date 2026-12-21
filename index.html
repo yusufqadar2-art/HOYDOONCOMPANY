@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GuriRaadi • Kismaayo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    html,body{margin:0;padding:0;height:100%;display:flex;flex-direction:column;background:#f8fafc;color:#0f172a;overflow:hidden}
+    header{background:#fff;border-bottom:1px solid #e2e8f0;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:1000}
+    .brand{font-weight:800;color:#2563eb;font-size:14px}
+    .sub{font-size:11px;color:#475569}
+    .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    button,a.btn{border:0;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    .btn-blue{background:#2563eb;color:#fff;white-space:nowrap}
+    .btn-gray{background:#e2e8f0;color:#0f172a}
+    .btn-green{background:#16a34a;color:#fff}
+    .btn-amber{background:#f59e0b;color:#fff}
+    .btn-red{background:#dc2626;color:#fff}
+    #filters{background:#fff;padding:6px 10px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid #e2e8f0;z-index:900}
+    .chip{background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+    .chip.active{background:#0f172a;color:#fff;border-color:#0f172a}
+    #map{flex:1;width:100%;z-index:1}
+    .pin{background:#2563eb;color:#fff;font-weight:800;font-size:11px;padding:4px 8px;border-radius:999px;border:2px solid #fff;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+    .pin.sale{background:#16a34a}
+    #card,#modal{display:none;position:fixed;left:8px;right:8px;z-index:2000;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:12px;max-width:460px;margin:auto;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+    #card{bottom:8px}
+    #modal{top:7%;max-height:86vh;overflow:auto}
+    .card-top{display:flex;gap:10px}
+    .card-top img{width:88px;height:88px;border-radius:10px;object-fit:cover;background:#e2e8f0;flex-shrink:0}
+    form{display:flex;flex-direction:column;gap:8px}
+    input,select{border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;font-size:13px;width:100%;background:#fff}
+    #preview{width:100%;height:120px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="min-width:0">
+      <div class="brand">GuriRaadi • Kismaayo</div>
+      <div class="sub">Mohamed Abdullah Hassan • <a href="tel:0616234670" style="color:inherit;font-weight:700">0616234670</a></div>
+    </div>
+    <div class="row" style="flex-wrap:nowrap">
+      <button id="satBtn" class="btn-gray">Sat</button>
+      <button id="addBtn" class="btn-blue">+ Ku dar</button>
+      <button id="resetBtn" class="btn-gray">Nadiifi</button>
+    </div>
+  </header>
+
+  <div id="filters"></div>
+  <div id="map"></div>
+
+  <div id="card"></div>
+
+  <div id="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong id="mTitle" style="font-size:15px">Ku dar Hanti</strong>
+      <button type="button" id="closeBtn" class="btn-gray">✕</button>
+    </div>
+    <form id="form">
+      <input id="fTitle" required placeholder="Cinwaanka (tusaale: Guri Villa Calanley)" />
+      <div class="row" style="flex-wrap:nowrap">
+        <select id="fType"><option>Guri</option><option>Apartment</option><option>Dhul</option><option>Dukaan</option><option>Xafiis</option></select>
+        <select id="fListing"><option value="rent">Kiro/bil</option><option value="sale">Iib</option></select>
+      </div>
+      <div class="row" style="flex-wrap:nowrap">
+        <input id="fPrice" type="number" required placeholder="Qiimaha ($)" />
+        <input id="fDistrict" required placeholder="Xaafadda Kismaayo" />
+      </div>
+      <div class="row" style="flex-wrap:nowrap">
+        <input id="fArea" type="number" value="300" placeholder="Cabir (m²)" />
+        <input id="fRadius" type="number" value="45" placeholder="Wareeg (m)" />
+      </div>
+      <input id="fImg" placeholder="Link sawir (ikhtiyaari)" />
+      <input id="fFile" type="file" accept="image/*" />
+      <img id="preview" alt="Muqaalka sawirka" />
+      <div class="row" style="flex-wrap:nowrap">
+        <input id="fLat" type="number" step="any" placeholder="Lat" />
+        <input id="fLng" type="number" step="any" placeholder="Lng" />
+      </div>
+      <div class="sub">Taabo khariidda si aad goobta u doorato; marka la kaydiyo pin-ku wuu xirmayaa (<b>🔒</b>) si uusan kuu soo raacin.</div>
+      <button type="submit" class="btn-blue" style="padding:10px">Kaydi Hantida</button>
+    </form>
+  </div>
+
+  <script>
+    const OWNER = 'Mohamed Abdullah Hassan';
+    const PHONE = '0616234670';
+    const WA = '252616234670';
+    const TYPES = ['Dhammaan','Guri','Apartment','Dhul','Dukaan','Xafiis'];
+    const DEF_IMG = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=500&q=65';
+    const DEF = [
+      {id:1,title:'Guri Calanley',type:'Guri',listing:'rent',price:300,district:'Calanley',area:320,radius:45,lat:-0.3555,lng:42.5480,img:DEF_IMG,locked:true},
+      {id:2,title:'Apartment Farjanno',type:'Apartment',listing:'rent',price:180,district:'Farjanno',area:140,radius:30,lat:-0.3605,lng:42.5410,img:DEF_IMG,locked:true},
+      {id:3,title:'Dhul Faanoole',type:'Dhul',listing:'sale',price:28000,district:'Faanoole',area:600,radius:65,lat:-0.3510,lng:42.5535,img:DEF_IMG,locked:true}
+    ];
+
+    let props = JSON.parse(localStorage.getItem('gr_ksm_full_v1') || 'null') || DEF;
+    let active = 'Dhammaan', markers = [], circle = null, sat = false, editId = null, fileData = '';
+    let pos = [-0.3582, 42.5454];
+
+    const map = L.map('map').setView(pos, 14);
+    const street = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {maxZoom:19}).addTo(map);
+    const imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19});
+
+    satBtn.onclick = () => {
+      if (sat) { map.removeLayer(imagery); street.addTo(map); satBtn.textContent = 'Sat'; }
+      else { map.removeLayer(street); imagery.addTo(map); satBtn.textContent = 'Map'; }
+      sat = !sat;
+    };
+
+    map.on('click', e => {
+      pos = [+e.latlng.lat.toFixed(5), +e.latlng.lng.toFixed(5)];
+      fLat.value = pos[0];
+      fLng.value = pos[1];
+    });
+
+    function save() {
+      try { localStorage.setItem('gr_ksm_full_v1', JSON.stringify(props)); }
+      catch { alert('Xusuusta sawirka way buuxsantay. Taabo Nadiifi ama isticmaal link sawir.'); }
+    }
+
+    function renderFilters() {
+      filters.innerHTML = TYPES.map(t =>
+        `<button class="chip ${active===t?'active':''}" onclick="setType('${t}')">${t}</button>`
+      ).join('');
+    }
+    window.setType = t => { active = t; renderFilters(); renderPins(); };
+
+    function drawCircle(p) {
+      if (circle) circle.remove();
+      circle = L.circle([p.lat, p.lng], {
+        radius: +p.radius || 40,
+        color: p.listing === 'sale' ? '#16a34a' : '#2563eb',
+        fillOpacity: 0.2,
+        weight: 2
+      }).addTo(map);
+    }
+
+    function renderPins() {
+      markers.forEach(m => m.remove());
+      markers = [];
+      props.filter(p => active === 'Dhammaan' || p.type === active).forEach(p => {
+        const lbl = p.listing === 'rent' ? `$${Number(p.price).toLocaleString()}/bil` : `$${Number(p.price).toLocaleString()}`;
+        const icon = L.divIcon({ className:'', html:`<div class="pin ${p.listing}">${lbl}${p.locked ? ' 🔒' : ' ✥'}</div>` });
+        const m = L.marker([p.lat, p.lng], { icon, draggable: !p.locked }).addTo(map);
+
+        m.on('click', () => openCard(p));
+        m.on('drag', e => { if (circle) circle.setLatLng(e.target.getLatLng()); });
+        m.on('dragend', e => {
+          const g = e.target.getLatLng();
+          p.lat = +g.lat.toFixed(5);
+          p.lng = +g.lng.toFixed(5);
+          p.locked = true;
+          save();
+          renderPins();
+          openCard(p);
+        });
+        markers.push(m);
+      });
+    }
+
+    window.toggleLock = id => {
+      const item = props.find(x => x.id === id);
+      if (!item) return;
+      item.locked = !item.locked;
+      save();
+      renderPins();
+      openCard(item);
+    };
+
+    function openCard(p) {
+      drawCircle(p);
+      const msg = encodeURIComponent(`Salaan ${OWNER}, waxaan xiiseynayaa: ${p.title} (${p.district}, Kismaayo)`);
+      card.style.display = 'block';
+      card.innerHTML = `
+        <div class="card-top">
+          <img src="${p.img || DEF_IMG}" alt="${p.title}" />
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;gap:6px">
+              <strong style="font-size:14px">${p.title}</strong>
+              <button onclick="closeCard()" class="btn-gray">✕</button>
+            </div>
+            <div class="sub">${p.district} • ${p.type} • ${p.area || 0} m²</div>
+            <div style="font-weight:800;font-size:15px;margin-top:2px">$${Number(p.price).toLocaleString()}${p.listing==='rent'?'/bil':''}</div>
+            <div class="sub">${OWNER} • ${PHONE}</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <a class="btn btn-green" style="flex:1" target="_blank" href="https://wa.me/${WA}?text=${msg}">WhatsApp</a>
+          <a class="btn btn-gray" href="tel:${PHONE}">Wac</a>
+          <button class="btn-gray" onclick="toggleLock(${p.id})">${p.locked ? 'Fur pin' : 'Xir pin'}</button>
+          <button class="btn-amber" onclick="openModal(${p.id})">Beddel</button>
+          <button class="btn-red" onclick="delProp(${p.id})">Tir</button>
+        </div>`;
+    }
+    window.closeCard = () => { card.style.display = 'none'; if (circle) { circle.remove(); circle = null; } };
+    window.delProp = id => { props = props.filter(x => x.id !== id); save(); closeCard(); renderPins(); };
+
+    function compressFile(file, done) {
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const s = Math.min(1, 520 / img.width);
+          c.width = img.width * s; c.height = img.height * s;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          done(c.toDataURL('image/jpeg', 0.65));
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    fFile.onchange = e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      compressFile(f, dataUrl => {
+        fileData = dataUrl;
+        preview.src = dataUrl;
+        preview.style.display = 'block';
+      });
+    };
+
+    window.openModal = id => {
+      const item = id ? props.find(x => x.id === id) : null;
+      editId = item ? item.id : null;
+      fileData = item ? item.img : '';
+      mTitle.textContent = item ? 'Wax ka beddel Hantida' : 'Ku dar Hanti Cusub';
+      fTitle.value = item ? item.title : '';
+      fType.value = item ? item.type : 'Guri';
+      fListing.value = item ? item.listing : 'rent';
+      fPrice.value = item ? item.price : '';
+      fDistrict.value = item ? item.district : '';
+      fArea.value = item ? item.area : 300;
+      fRadius.value = item ? item.radius : 45;
+      fImg.value = (item && item.img && !item.img.startsWith('data:')) ? item.img : '';
+      fLat.value = item ? item.lat : pos[0];
+      fLng.value = item ? item.lng : pos[1];
+      if (item && item.img) { preview.src = item.img; preview.style.display = 'block'; }
+      else { preview.style.display = 'none'; }
+      modal.style.display = 'block';
+    };
+    addBtn.onclick = () => openModal(null);
+    closeBtn.onclick = () => { modal.style.display = 'none'; };
+
+    form.onsubmit = e => {
+      e.preventDefault();
+      const prev = editId ? props.find(x => x.id === editId) : null;
+      const item = {
+        id: editId || Date.now(),
+        title: fTitle.value.trim(),
+        type: fType.value,
+        listing: fListing.value,
+        price: +fPrice.value || 0,
+        district: fDistrict.value.trim() || 'Kismaayo',
+        area: +fArea.value || 0,
+        radius: +fRadius.value || 40,
+        lat: +fLat.value || pos[0],
+        lng: +fLng.value || pos[1],
+        img: fileData || fImg.value.trim() || DEF_IMG,
+        locked: prev ? !!prev.locked : true
+      };
+      props = editId ? props.map(x => x.id === editId ? item : x) : [...props, item];
+      save();
+      modal.style.display = 'none';
+      renderPins();
+      map.setView([item.lat, item.lng], 16);
+      openCard(item);
+    };
+
+    resetBtn.onclick = () => {
+      localStorage.removeItem('gr_ksm_full_v1');
+      props = [...DEF];
+      closeCard();
+      renderPins();
+    };
+
+    renderFilters();
+    renderPins();
+  </script>
+</body>
+</html>
