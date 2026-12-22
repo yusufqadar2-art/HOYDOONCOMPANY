@@ -7,94 +7,170 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --primary: #0f52ba;
-      --accent: #16a34a;
-      --text: #0f172a;
+      --primary: #1d4ed8;
+      --green: #16a34a;
+      --dark: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
+      --danger: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--dark);
     }
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 12px 14px;
       position: sticky;
       top: 0;
       z-index: 1000;
     }
-    .brand { font-size: 18px; font-weight: 800; color: var(--primary); }
-    .meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    button {
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.3px;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    button, .btn-link {
       border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-weight: 600;
+      background: #e2e8f0;
+      color: var(--dark);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.green { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.green, .btn-link.green { background: var(--green); color: #fff; border-color: var(--green); }
+    button.amber { background: #f59e0b; color: #111827; border-color: #f59e0b; }
+    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    button.ghost { background: #fff; }
     .filters {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 10px 16px;
-      background: var(--bg);
+      padding: 10px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
     }
     .chip {
-      padding: 7px 14px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: var(--card);
+      background: #f8fafc;
       border: 1px solid var(--border);
       white-space: nowrap;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
     }
-    .chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      padding: 0 16px 24px;
+    .chip.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
     }
-    @media (min-width: 900px) {
-      .layout { grid-template-columns: 1.4fr 1fr; }
+    .admin-bar {
+      display: none;
+      background: #fef3c7;
+      border-bottom: 1px solid #fcd34d;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .admin-bar.open { display: block; }
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    #mapWrap {
+      position: relative;
+      width: 100%;
     }
     #map {
-      height: 460px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      overflow: hidden;
+      width: 100%;
+      height: 62vh;
+      min-height: 400px;
+      background: #cbd5e1;
     }
-    .list { display: grid; gap: 10px; }
+    #listWrap {
+      display: none;
+      padding: 14px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    #listWrap.open { display: grid; gap: 12px; }
+    #mapWrap.hidden { display: none; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.05);
     }
-    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .price { font-weight: 800; color: var(--accent); font-size: 16px; }
-    .badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #eff6ff; color: var(--primary); font-weight: 700; }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .price-text {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--green);
+      margin: 6px 0;
+    }
+    .price-text.rent { color: var(--primary); }
+    .badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .price-pin {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      text-align: center;
+    }
+    .price-pin.sale { background: #16a34a; }
+    .price-pin.rent { background: #2563eb; }
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.6);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 2000;
     }
     .modal.open { display: flex; }
@@ -102,31 +178,52 @@
       background: var(--card);
       width: 100%;
       max-width: 440px;
-      border-radius: 16px;
-      padding: 18px;
+      border-radius: 14px;
+      padding: 16px;
       display: grid;
       gap: 10px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 10px;
-      border-radius: 10px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       font-size: 14px;
+      font-family: inherit;
     }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 3000;
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+    .muted { color: var(--muted); font-size: 12px; }
   </style>
 </head>
 <body>
+
   <header>
     <div class="brand">HOYDOON COMPANY • Kismaayo</div>
     <div class="meta">Mohamed Abdullah Hassan • 0616234670</div>
     <div class="actions">
-      <button id="btnMap" class="primary">Map</button>
-      <button id="btnList">Liiska</button>
-      <button id="btnAdd" class="green">+ Ku dar (Dadka oo dhan)</button>
-      <a href="https://wa.me/252616234670?text=Salaan%20Hoydoon%20Company%2C%20waxaan%20rabaa%20guri%20ama%20dhul." target="_blank" rel="noopener">
-        <button type="button">Codso Guri</button>
-      </a>
+      <button id="btnGPS" type="button">GPS</button>
+      <button id="btnMap" type="button" class="primary">Map</button>
+      <button id="btnList" type="button">Liiska</button>
+      <a class="btn-link green" href="https://wa.me/252616234670?text=Salaan%20Hoydoon%20Company%2C%20waxaan%20rabaa%20guri%20ama%20dhul." target="_blank" rel="noopener">Codso Guri</a>
+      <button id="btnAdminToggle" type="button" class="ghost">Admin</button>
     </div>
   </header>
 
@@ -138,14 +235,28 @@
     <button class="chip" data-cat="Dukaan">Dukaan</button>
   </div>
 
-  <main class="layout">
-    <div id="map"></div>
-    <section class="list" id="list"></section>
-  </main>
+  <div class="admin-bar" id="adminBar">
+    <strong>Admin:</strong> Taabo khariidda si aad u qaadato Lat/Lng.
+    <span id="syncStatus" class="muted"></span>
+    <div class="admin-actions">
+      <button id="btnAdd" type="button" class="primary">+ Ku dar</button>
+      <button id="btnCopyJson" type="button" class="amber">Copy JSON</button>
+      <button id="btnLayerToggle" type="button" class="ghost">Beddel Khariidda</button>
+      <button id="btnAdminExit" type="button" class="ghost">Ka bax</button>
+    </div>
+  </div>
 
-  <div class="modal" id="addModal">
-    <form class="modal-box" id="addForm">
-      <h3 style="margin:0;">Ku dar Guri / Dhul Cusub</h3>
+  <div id="mapWrap">
+    <div id="map"></div>
+  </div>
+
+  <div id="listWrap"></div>
+
+  <!-- Modal: Ku dar / Wax ka beddel Guri -->
+  <div class="modal" id="formModal">
+    <form class="modal-box" id="listingForm">
+      <h3 id="formTitle" style="margin:0;">Ku dar Guri / Dhul Cusub</h3>
+      <input type="hidden" name="id" />
       <input name="title" placeholder="Magaca (tusaale: Guri 3 qol - Farjano)" required />
       <input name="price" placeholder="Qiimaha (tusaale: $300/bil ama $28,000)" required />
       <select name="category" required>
@@ -154,139 +265,277 @@
         <option value="Dhul">Dhul</option>
         <option value="Dukaan">Dukaan</option>
       </select>
-      <input name="lat" type="number" step="any" placeholder="Latitude (tusaale: -0.358)" required />
-      <input name="lng" type="number" step="any" placeholder="Longitude (tusaale: 42.545)" required />
-      <input name="admin_pin" type="password" placeholder="PIN-ka Admin-ka (haddii aad xirtay)" />
+      <select name="dealType" required>
+        <option value="sale">Iib (Cagaar)</option>
+        <option value="rent">Kiro (Buluug)</option>
+      </select>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input name="lat" type="number" step="any" placeholder="Lat (-0.358)" required />
+        <input name="lng" type="number" step="any" placeholder="Lng (42.545)" required />
+      </div>
+      <textarea name="note" rows="2" placeholder="Faahfaahin kooban (ikhtiyaari)"></textarea>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button type="button" id="closeModal">Jooji</button>
-        <button type="submit" class="green">Keydi &amp; Daabac</button>
+        <button type="button" id="closeFormModal">Jooji</button>
+        <button type="submit" class="green">Keydi</button>
       </div>
     </form>
   </div>
 
+  <!-- Modal: Copy JSON (wuxuu shaqaynayaa xitaa haddii clipboard diido) -->
+  <div class="modal" id="jsonModal">
+    <div class="modal-box">
+      <h3 style="margin:0;">JSON-ka Guryaha</h3>
+      <p class="muted" style="margin:0;">Taabo <b>Koobi</b> ama qoraalka dhexdiisa ku hay (Select All -> Copy), kadibna ku beddel <code>DEFAULT_LISTINGS</code> ee <code>index.html</code>.</p>
+      <textarea id="jsonOutput" rows="10" readonly></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" id="btnSelectJson" class="amber">Koobi / Select All</button>
+        <button type="button" id="closeJsonModal">Xir</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+  <script>
+    // =========================================================================
+    // 1. SUPABASE (Ikhtiyaari) — Haddii aad rabto in dadka oo dhami toos u arkaan
+    //    wixii aad ku darto adigoon GitHub gelin, geli URL iyo ANON KEY halkan.
+    //    Haddii ay banaan yihiin, boggu wuxuu si caadi ah u isticmaalayaa DEFAULT_LISTINGS.
+    // =========================================================================
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+    const ADMIN_PIN = '1234'; // Beddel PIN-kan si adiga uun aad u gasho Admin
+    const WHATSAPP_NUMBER = '252616234670';
+    const STORAGE_KEY = 'hoydoon_listings_v2';
 
-    // 1. Ku beddel xogtaada Supabase (Settings -> API)
-    const SUPABASE_URL = 'KU_QOR_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'KU_QOR_SUPABASE_ANON_KEY';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    // =========================================================================
+    // 2. DEFAULT_LISTINGS — Xogta asalka ah ee qof kasta uu arkayo
+    // =========================================================================
+    const DEFAULT_LISTINGS = [
+      { id: 1, title: 'Guri Iib ah - Kismaayo', price: '$28,000', category: 'Guri', dealType: 'sale', lat: -0.3515, lng: 42.5495, note: 'Goob fiican oo u dhow waddada.' },
+      { id: 2, title: 'Apartment Kiro ah', price: '$300/bil', category: 'Apartment', dealType: 'rent', lat: -0.3578, lng: 42.5452, note: 'Biya iyo koronto diyaar.' },
+      { id: 3, title: 'Dhul Iib ah', price: '3500$', category: 'Dhul', dealType: 'sale', lat: -0.3595, lng: 42.5462, note: 'Boos cabbiran.' },
+      { id: 4, title: 'Guri Weyn Iib ah', price: '130000$', category: 'Guri', dealType: 'sale', lat: -0.3622, lng: 42.5460, note: 'Guri dhismihiisu cusub yahay.' },
+      { id: 5, title: 'Dukaan / Kiro', price: '$200/bil', category: 'Dukaan', dealType: 'rent', lat: -0.3624, lng: 42.5432, note: 'Suuqa agtiisa.' },
+      { id: 6, title: 'Guri Kiro ah', price: '300$', category: 'Guri', dealType: 'rent', lat: -0.3568, lng: 42.5490, note: 'Xafad deggan.' },
+      { id: 7, title: 'Dhul / Boos', price: '200$', category: 'Dhul', dealType: 'sale', lat: -0.3642, lng: 42.5452, note: 'La xiriir Hoydoon Company.' }
+    ];
 
-    // 2. Khariidda Kismaayo
-    const map = L.map('map').setView([-0.358, 42.545], 14);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Esri'
-    }).addTo(map);
-
-    const markersLayer = L.layerGroup().addTo(map);
+    // =========================================================================
+    // 3. STATE & HELPERS
+    // =========================================================================
     let listings = [];
     let activeCat = 'Dhammaan';
+    let isAdmin = false;
+    let usingSatellite = true;
+    const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
+    const toastEl = document.getElementById('toast');
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toastEl.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // =========================================================================
+    // 4. LEAFLET MAP SETUP (Kismaayo Satellite + Street fallback)
+    // =========================================================================
+    const map = L.map('map', { zoomControl: true }).setView([-0.358, 42.546], 14);
+
+    const satLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 19, attribution: 'Esri' }
+    ).addTo(map);
+
+    const osmLayer = L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      { maxZoom: 19, attribution: 'OpenStreetMap' }
+    );
+
+    const markersLayer = L.layerGroup().addTo(map);
+
+    // Xaqiiji in khariiddu mar walba si buuxda u soo baxdo
+    setTimeout(() => map.invalidateSize(), 250);
+    window.addEventListener('resize', () => map.invalidateSize());
+
+    // =========================================================================
+    // 5. DATA LOAD & SAVE (Supabase haddii uu xiran yahay, haddii kale local)
+    // =========================================================================
+    function loadLocal() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+      } catch (e) {}
+      return DEFAULT_LISTINGS.slice();
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
+      } catch (e) {}
+    }
+
+    async function loadListings() {
+      document.getElementById('syncStatus').textContent = hasSupabase
+        ? ' • Ku xiran Supabase'
+        : ' • Xogta GitHub / Local';
+
+      if (hasSupabase) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/listings?select=*&order=id.desc`, {
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              listings = data;
+              render();
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('Supabase load failed, using local fallback:', err);
+        }
+      }
+
+      listings = loadLocal();
+      render();
+    }
+
+    // =========================================================================
+    // 6. RENDER MARKERS & LIST
+    // =========================================================================
     function render() {
+      markersLayer.clearLayers();
+      const listEl = document.getElementById('listWrap');
+      listEl.innerHTML = '';
+
       const filtered = activeCat === 'Dhammaan'
         ? listings
         : listings.filter(item => item.category === activeCat);
 
-      markersLayer.clearLayers();
-      const listEl = document.getElementById('list');
-      listEl.innerHTML = '';
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="card">Wax guri ah laguma helin qaybtan.</div>';
+        return;
+      }
 
       filtered.forEach(item => {
-        if (typeof item.lat === 'number' && typeof item.lng === 'number') {
-          L.marker([item.lat, item.lng])
-            .bindPopup(`<b>${item.title}</b><br>${item.price} • ${item.category}`)
+        const lat = Number(item.lat);
+        const lng = Number(item.lng);
+        const isRent = item.dealType === 'rent' || String(item.price).toLowerCase().includes('bil');
+        const waMsg = encodeURIComponent(`Salaan Hoydoon Company, waxaan xiisaynayaa: ${item.title} (${item.price})`);
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMsg}`;
+
+        if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="price-pin ${isRent ? 'rent' : 'sale'}">${escapeHtml(item.price)}</div>`,
+            iconSize: [null, null],
+            iconAnchor: [28, 12]
+          });
+
+          const adminPopupBtns = isAdmin ? `
+            <div style="margin-top:8px; display:flex; gap:6px;">
+              <button type="button" onclick="window.__editListing(${item.id})">Edit</button>
+              <button type="button" class="danger" onclick="window.__deleteListing(${item.id})">Tirtir</button>
+            </div>
+          ` : '';
+
+          L.marker([lat, lng], { icon })
+            .bindPopup(`
+              <div style="min-width:170px;">
+                <strong>${escapeHtml(item.title)}</strong><br/>
+                <span style="font-weight:800; color:${isRent ? '#2563eb' : '#16a34a'};">${escapeHtml(item.price)}</span>
+                • ${escapeHtml(item.category)}<br/>
+                ${item.note ? `<div style="margin-top:4px; font-size:12px; color:#475569;">${escapeHtml(item.note)}</div>` : ''}
+                <div style="margin-top:8px;">
+                  <a class="btn-link green" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
+                </div>
+                ${adminPopupBtns}
+              </div>
+            `)
             .addTo(markersLayer);
         }
 
-        const card = document.createElement('article');
+        const card = document.createElement('div');
         card.className = 'card';
-        const waText = encodeURIComponent(`Salaan Hoydoon Company, waxaan xiisaynayaa: ${item.title} (${item.price})`);
         card.innerHTML = `
           <div class="card-top">
-            <strong>${item.title}</strong>
-            <span class="badge">${item.category}</span>
+            <strong>${escapeHtml(item.title)}</strong>
+            <span class="badge">${escapeHtml(item.category)}</span>
           </div>
-          <div class="price" style="margin-top:6px;">${item.price}</div>
-          <div style="margin-top:10px; display:flex; gap:8px;">
-            <button type="button" onclick="window.__focusListing(${item.lat}, ${item.lng})">Eeg Khariidda</button>
-            <a href="https://wa.me/252616234670?text=${waText}" target="_blank" rel="noopener">
-              <button type="button" class="green">WhatsApp</button>
-            </a>
+          <div class="price-text ${isRent ? 'rent' : ''}">${escapeHtml(item.price)}</div>
+          ${item.note ? `<div class="muted" style="margin-bottom:8px;">${escapeHtml(item.note)}</div>` : ''}
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" onclick="window.__focusOnMap(${lat}, ${lng})">Eeg Khariidda</button>
+            <a class="btn-link green" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
+            ${isAdmin ? `
+              <button type="button" onclick="window.__editListing(${item.id})">Edit</button>
+              <button type="button" class="danger" onclick="window.__deleteListing(${item.id})">Tirtir</button>
+            ` : ''}
           </div>
         `;
         listEl.appendChild(card);
       });
     }
 
-    window.__focusListing = (lat, lng) => {
-      if (typeof lat === 'number' && typeof lng === 'number') {
-        map.setView([lat, lng], 16);
-      }
+    window.__focusOnMap = (lat, lng) => {
+      document.getElementById('mapWrap').classList.remove('hidden');
+      document.getElementById('listWrap').classList.remove('open');
+      document.getElementById('btnMap').classList.add('primary');
+      document.getElementById('btnList').classList.remove('primary');
+      setTimeout(() => {
+        map.invalidateSize();
+        if (!Number.isNaN(lat) && !Number.isNaN(lng)) map.setView([lat, lng], 16);
+      }, 100);
     };
 
-    async function loadListings() {
-      const { data, error } = await supabase
-        .from('listings')
-        .select('*')
-        .order('id', { ascending: false });
+    // =========================================================================
+    // 7. ADMIN ADD / EDIT / DELETE
+    // =========================================================================
+    const formModal = document.getElementById('formModal');
+    const listingForm = document.getElementById('listingForm');
 
-      if (error) {
-        console.error(error);
-        list.innerHTML = '<div class="card">Xogta lama soo rari karo. Hubi Supabase URL/Key iyo jadwalka <code>listings</code>.</div>';
-        return;
+    window.__editListing = (id) => {
+      const item = listings.find(x => String(x.id) === String(id));
+      if (!item) return;
+      document.getElementById('formTitle').textContent = 'Wax ka beddel Guri';
+      listingForm.id.value = item.id;
+      listingForm.title.value = item.title || '';
+      listingForm.price.value = item.price || '';
+      listingForm.category.value = item.category || 'Guri';
+      listingForm.dealType.value = item.dealType || 'sale';
+      listingForm.lat.value = item.lat;
+      listingForm.lng.value = item.lng;
+      listingForm.note.value = item.note || '';
+      formModal.classList.add('open');
+    };
+
+    window.__deleteListing = async (id) => {
+      if (!confirm('Ma hubtaa inaad tirtirto gurigan?')) return;
+      if (hasSupabase) {
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/listings?id=eq.${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+          });
+        } catch (e) {}
       }
-      listings = data || [];
+      listings = listings.filter(x => String(x.id) !== String(id));
+      saveLocal();
       render();
-    }
+      toast('Waa la tirtiray.');
+    };
 
-    // Shaandhaynta qaybaha
-    document.querySelectorAll('.chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeCat = btn.dataset.cat;
-        render();
-      });
-    });
-
-    // Modal-ka ku darista
-    const modal = document.getElementById('addModal');
-    document.getElementById('btnAdd').addEventListener('click', () => modal.classList.add('open'));
-    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
-
-    document.getElementById('addForm').addEventListener('submit', async (e) => {
+    listingForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-
-      const newItem = {
-        title: fd.get('title').trim(),
-        price: fd.get('price').trim(),
-        category: fd.get('category'),
-        lat: Number(fd.get('lat')),
-        lng: Number(fd.get('lng'))
-      };
-
-      const { error } = await supabase.from('listings').insert([newItem]);
-      if (error) {
-        alert('Khalad: ' + error.message);
-        return;
-      }
-
-      e.target.reset();
-      modal.classList.remove('open');
-      await loadListings();
-      alert('Waa la keydiyay! Dadka oo dhan way arkayaan.');
-    });
-
-    // Taabashada khariidda si aad u qaadato Lat/Lng
-    map.on('click', (e) => {
-      const form = document.getElementById('addForm');
-      form.lat.value = e.latlng.lat.toFixed(6);
-      form.lng.value = e.latlng.lng.toFixed(6);
-    });
-
-    loadListings();
-  </script>
-</body>
-</html>
+      const fd = new FormData(listingForm);
+      const editId = fd.g
