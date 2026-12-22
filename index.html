@@ -3,449 +3,228 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>HOYDOON COMPANY KISMAYO• Kismaayo — HOYDOONCOMPANY</title>
+  <title>HOYDOON COMPANY • Kismaayo</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
-    :root { --blue:#2563eb; --green:#16a34a; --dark:#0f172a; --muted:#475569; --bg:#f8fafc; --line:#e2e8f0; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--dark); display: flex; flex-direction: column; min-height: 100vh; }
-    header { background: #fff; border-bottom: 1px solid var(--line); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 1000; }
-    .brand { font-weight: 800; color: var(--blue); font-size: 17px; cursor: pointer; user-select: none; }
-    .sub { font-size: 11px; color: var(--muted); }
-    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    button, a.btn, input, select, textarea { border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; border: 0; cursor: pointer; text-decoration: none; }
-    .btn-gray { background: #e2e8f0; color: var(--dark); }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-amber { background: #f59e0b; color: #0f172a; }
-    .btn-red { background: #dc2626; color: #fff; }
-    .cats { background: #fff; border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; z-index: 999; }
-    .chip { background: #f1f5f9; color: var(--dark); border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; }
-    .chip.active { background: var(--dark); color: #fff; border-color: var(--dark); }
-    #routeBar, #adminBar { display: none; padding: 7px 14px; font-size: 12px; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; z-index: 998; }
-    #routeBar { background: #eff6ff; border-bottom: 1px solid #bfdbfe; }
-    #adminBar { background: #fef3c7; border-bottom: 1px solid #f59e0b; }
-    #map { width: 100%; height: 76vh; min-height: 460px; flex: 1; z-index: 1; }
-    .price-pin {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      color: #fff;
-      font-weight: 800;
-      font-size: 12px;
-      border: 2px solid #fff;
-      box-shadow: 0 4px 12px rgba(15,23,42,.35);
-      white-space: nowrap;
-      transform: translate(-50%, -100%);
-    }
-    .pin-rent { background: var(--blue); }
-    .pin-sale { background: var(--green); }
-    .popup-card { min-width: 225px; }
-    .popup-title { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
-    .popup-price { font-weight: 800; font-size: 13px; color: var(--green); margin-bottom: 4px; }
-    .popup-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; line-height: 1.45; }
-    .popup-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .popup-actions button, .popup-actions a { flex: 1 1 46%; text-align: center; padding: 6px 8px; font-size: 12px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 2000; }
-    .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 420px; padding: 16px; max-height: 90vh; overflow: auto; box-shadow: 0 20px 40px rgba(0,0,0,.25); }
-    .modal h3 { margin: 0 0 10px; font-size: 16px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); font-weight: 500; }
+    *{box-sizing:border-box;font-family:system-ui,sans-serif}
+    html,body{margin:0;height:100%;display:flex;flex-direction:column;background:#f8fafc;color:#0f172a}
+    header{background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .brand{font-weight:800;color:#2563eb;font-size:16px;cursor:pointer;user-select:none}
+    .sub{font-size:11px;color:#475569}
+    .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    button,a.btn,input,select,textarea{border:0;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none}
+    .g{background:#e2e8f0;color:#0f172a}.b{background:#2563eb;color:#fff}.gr{background:#16a34a;color:#fff}.a{background:#f59e0b;color:#0f172a}.r{background:#dc2626;color:#fff}
+    .cats{background:#fff;border-bottom:1px solid #e2e8f0;padding:7px 12px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+    .chip{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+    .chip.active{background:#0f172a;color:#fff;border-color:#0f172a}
+    #bar,#adminBar{display:none;padding:7px 12px;font-size:12px;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    #bar{background:#eff6ff;border-bottom:1px solid #bfdbfe}
+    #adminBar{background:#fef3c7;border-bottom:1px solid #f59e0b}
+    #map{flex:1;min-height:420px;width:100%}
+    .pin{padding:3px 9px;border-radius:999px;color:#fff;font-weight:800;font-size:12px;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);white-space:nowrap;transform:translate(-50%,-100%)}
+    .rent{background:#2563eb}.sale{background:#16a34a}
+    .bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:2000}
+    .box{background:#fff;border-radius:14px;width:100%;max-width:400px;padding:15px;max-height:90vh;overflow:auto}
+    .box h3{margin:0 0 10px;font-size:15px}
+    .box input,.box select,.box textarea{width:100%;border:1px solid #cbd5e1;font-weight:500;margin-bottom:8px}
   </style>
 </head>
 <body>
-
 <header>
   <div>
-    <div class="brand" id="brandTitle" title="Taabo 5 jeer si aad u furto Admin">GuriRaadi • Kismaayo</div>
+    <div class="brand" id="title">HOYDOON COMPANY • Kismaayo</div>
     <div class="sub">Mohamed Abdullah Hassan • 0616234670</div>
   </div>
   <div class="row">
-    <button id="toggleLayer" class="btn-gray">Sat</button>
-    <button id="gpsBtn" class="btn-gray" title="Goobtaada GPS">GPS</button>
-    <button id="adminSecretBtn" class="btn-blue" style="display:none">+ Ku dar</button>
+    <button class="g" id="gpsBtn">GPS</button>
+    <button class="g" id="layerBtn">Map</button>
+    <button class="gr" id="reqBtn">Codso Guri</button>
   </div>
 </header>
 
-<div class="cats" id="catBar">
-  <button class="chip active" data-cat="Dhammaan">Dhammaan</button>
-  <button class="chip" data-cat="Guri">Guri</button>
-  <button class="chip" data-cat="Apartment">Apartment</button>
-  <button class="chip" data-cat="Dhul">Dhul</button>
-  <button class="chip" data-cat="Dukaan">Dukaan</button>
-  <button class="chip" data-cat="Xaafado">Xaafado</button>
+<div class="cats" id="cats">
+  <button class="chip active" data-c="Dhammaan">Dhammaan</button>
+  <button class="chip" data-c="Guri">Guri</button>
+  <button class="chip" data-c="Apartment">Apartment</button>
+  <button class="chip" data-c="Dhul">Dhul</button>
+  <button class="chip" data-c="Dukaan">Dukaan</button>
 </div>
 
-<div id="routeBar">
-  <span id="routeText">Dooro guri si aad u aragto wadada iyo cabirka.</span>
+<div id="bar">
+  <span id="barTxt"></span>
   <div class="row">
-    <a id="gmapsBtn" class="btn btn-blue" href="#" target="_blank" rel="noopener">Google Maps</a>
-    <button id="clearRoute" class="btn-gray">Xir</button>
+    <a class="btn b" id="gmapsLink" target="_blank" rel="noopener">Tag Guriga</a>
+    <button class="g" id="closeBar">Xir</button>
   </div>
 </div>
 
 <div id="adminBar">
-  <span><strong>Awoodda Admin:</strong> Taabo khariidda si aad u doorato goobta, kadibna ku dar ama beddel.</span>
+  <span><b>Admin:</b> Taabo khariidda si aad u qaadato Lat/Lng.</span>
   <div class="row">
-    <button id="openAddModal" class="btn-blue">+ Ku dar</button>
-    <button id="copyJsonBtn" class="btn-amber">Copy JSON</button>
-    <button id="exitAdminBtn" class="btn-gray">Ka bax</button>
+    <button class="b" id="addBtn">+ Ku dar</button>
+    <button class="a" id="copyBtn">Copy JSON</button>
+    <button class="g" id="exitAdmin">Ka bax</button>
   </div>
 </div>
 
 <div id="map"></div>
 
-<!-- Modal: Admin PIN -->
-<div class="modal-bg" id="pinModal">
-  <div class="modal">
-    <h3>Admin Qarsoon</h3>
-    <div class="field">
-      <label>Geli PIN-kaaga</label>
-      <input id="pinInput" type="password" placeholder="2026" />
-    </div>
+<!-- Codso Guri Modal -->
+<div class="bg" id="reqModal">
+  <div class="box">
+    <h3>Codso Guri / Dhul</h3>
+    <input id="rName" placeholder="Magacaaga" />
+    <select id="rType"><option>Guri kiro ah</option><option>Guri iib ah</option><option>Apartment</option><option>Dhul</option><option>Dukaan</option></select>
+    <input id="rDist" placeholder="Cabirka / fogaanta (tusaale: 2 km)" />
+    <textarea id="rNote" rows="2" placeholder="Faahfaahin / Miisaaniyad"></textarea>
     <div class="row">
-      <button id="pinSubmit" class="btn-blue" style="flex:1">Gal</button>
-      <button id="pinClose" class="btn-gray">Xir</button>
+      <button class="gr" id="sendReq" style="flex:1">Dir WhatsApp</button>
+      <button class="g" id="closeReq">Xir</button>
     </div>
   </div>
 </div>
 
-<!-- Modal: Ku dar / Wax ka beddel Guri (Admin kaliya) -->
-<div class="modal-bg" id="editModal">
-  <div class="modal">
-    <h3 id="editModalTitle">Ku dar Guri Cusub</h3>
-    <input type="hidden" id="editId" />
-    <div class="field"><label>Cinwaanka / Xaafadda</label><input id="eTitle" placeholder="Tusaale: Guri 3 qol • Farjano" /></div>
-    <div class="field"><label>Qiimaha</label><input id="ePrice" placeholder="Tusaale: $300/bil ama $28,000" /></div>
-    <div class="field">
-      <label>Nooca</label>
-      <select id="eCat">
-        <option>Guri</option>
-        <option>Apartment</option>
-        <option>Dhul</option>
-        <option>Dukaan</option>
-        <option>Xaafado</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Xaaladda</label>
-      <select id="eKind">
-        <option value="rent">Kiro (Buluug)</option>
-        <option value="sale">Iib (Cagaar)</option>
-      </select>
-    </div>
-    <div class="field"><label>Faahfaahin</label><textarea id="eDesc" rows="2" placeholder="3 qol, 2 musqul, barxad..."></textarea></div>
-    <div class="field"><label>Latitude</label><input id="eLat" value="-0.3582" /></div>
-    <div class="field"><label>Longitude</label><input id="eLng" value="42.5454" /></div>
+<!-- PIN Modal -->
+<div class="bg" id="pinModal">
+  <div class="box">
+    <h3>Admin PIN</h3>
+    <input id="pinInp" type="password" placeholder="Geli PIN" />
     <div class="row">
-      <button id="saveEditBtn" class="btn-green" style="flex:1">Kaydi</button>
-      <button id="closeEditBtn" class="btn-gray">Xir</button>
+      <button class="b" id="pinOk" style="flex:1">Gal</button>
+      <button class="g" id="pinNo">Xir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="bg" id="editModal">
+  <div class="box">
+    <h3 id="eHead">Ku dar Guri</h3>
+    <input type="hidden" id="eId" />
+    <input id="eTitle" placeholder="Cinwaanka (tusaale: Guri • Farjano)" />
+    <input id="ePrice" placeholder="Qiimaha (tusaale: $300/bil)" />
+    <select id="eCat"><option>Guri</option><option>Apartment</option><option>Dhul</option><option>Dukaan</option></select>
+    <select id="eKind"><option value="rent">Kiro (Buluug)</option><option value="sale">Iib (Cagaar)</option></select>
+    <textarea id="eDesc" rows="2" placeholder="Faahfaahin"></textarea>
+    <input id="eLat" placeholder="Latitude" />
+    <input id="eLng" placeholder="Longitude" />
+    <div class="row">
+      <button class="gr" id="saveEdit" style="flex:1">Kaydi</button>
+      <button class="g" id="closeEdit">Xir</button>
     </div>
   </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const PHONE = "252616234670";
-  const CENTER = [-0.3582, 42.5454];
-  const ADMIN_PIN = "2026";
+const PHONE="252616234670", CENTER=[-0.3582,42.5454], PIN="2026";
+const DEFAULT_LISTINGS=[
+  {id:"g1",title:"Guri • Farjano",price:"$300/bil",cat:"Guri",kind:"rent",desc:"3 qol, 2 musqul",lat:-0.3555,lng:42.5485},
+  {id:"g2",title:"Apartment • Bartamaha",price:"$200/bil",cat:"Apartment",kind:"rent",desc:"Biyo & koronto",lat:-0.3610,lng:42.5455},
+  {id:"g3",title:"Dhul • Kooshin",price:"$28,000",cat:"Dhul",kind:"sale",desc:"20x25m",lat:-0.3480,lng:42.5540}
+];
+let listings=JSON.parse(JSON.stringify(DEFAULT_LISTINGS));
+let likes=JSON.parse(localStorage.getItem("hc_likes")||"{}");
+let cat="Dhammaan", isAdmin=new URLSearchParams(location.search).get("admin")==="1";
+let userLoc=null, userDot=null, routeLine=null, pickDot=null, taps=0;
 
-  // Xogta rasmiga ah (markaad Admin ku darto ama beddesho, Copy JSON ku beddel liiskan ee GitHub)
-  const DEFAULT_LISTINGS = [
-    { id: "g1", title: "Guri • Farjano", price: "$300/bil", cat: "Guri", kind: "rent", desc: "3 qol, 2 musqul, barxad", lat: -0.3555, lng: 42.5485 },
-    { id: "g2", title: "Guri • Calanley", price: "$200/bil", cat: "Guri", kind: "rent", desc: "2 qol, nadiif ah", lat: -0.3595, lng: 42.5515 },
-    { id: "g3", title: "Apartment • Bartamaha", price: "$200/bil", cat: "Apartment", kind: "rent", desc: "Dabaqa 1aad, biyo & koronto", lat: -0.3610, lng: 42.5455 },
-    { id: "g4", title: "Dukaan • Suuqa", price: "$180/bil", cat: "Dukaan", kind: "rent", desc: "Waddada laamiga ah", lat: -0.3655, lng: 42.5405 },
-    { id: "g5", title: "Dhul • Kooshin", price: "$28,000", cat: "Dhul", kind: "sale", desc: "20x25m, dukumiinti sugan", lat: -0.3480, lng: 42.5540 }
-  ];
+const map=L.map("map").setView(CENTER,14);
+const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(map);
+const osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19});
+let isSat=true;
+layerBtn.onclick=()=>{if(isSat){map.removeLayer(sat);osm.addTo(map);layerBtn.textContent="Sat";}else{map.removeLayer(osm);sat.addTo(map);layerBtn.textContent="Map";}isSat=!isSat;};
 
-  let listings = JSON.parse(JSON.stringify(DEFAULT_LISTINGS));
-  let likes = JSON.parse(localStorage.getItem("gr_likes") || "{}");
-  let activeCat = "Dhammaan";
-  let isAdmin = new URLSearchParams(location.search).get("admin") === "1" || sessionStorage.getItem("gr_admin") === "1";
+const fmt=km=>km<1?Math.round(km*1000)+" m":km.toFixed(2)+" km";
+const mapsUrl=(lat,lng)=>userLoc?`https://www.google.com/maps/dir/?api=1&origin=${userLoc[0]},${userLoc[1]}&destination=${lat},${lng}&travelmode=driving`:`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
 
-  let userLoc = null;
-  let userMarker = null;
-  let routeLine = null;
-  let tempPickMarker = null;
+function getGps(cb){
+  if(!navigator.geolocation) return cb&&cb(null);
+  navigator.geolocation.getCurrentPosition(p=>{
+    userLoc=[p.coords.latitude,p.coords.longitude];
+    if(userDot) map.removeLayer(userDot);
+    userDot=L.circleMarker(userLoc,{radius:7,color:"#fff",weight:2,fillColor:"#2563eb",fillOpacity:1}).addTo(map).bindPopup("Goobtaada");
+    drawPins(); cb&&cb(userLoc);
+  },()=>cb&&cb(null),{enableHighAccuracy:true,timeout:8000});
+}
+gpsBtn.onclick=()=>getGps(l=>l?map.setView(l,15):alert("GPS lama helin."));
 
-  const map = L.map("map").setView(CENTER, 14);
-  const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "© Esri" }).addTo(map);
-  const streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OSM" });
-  let isSat = true;
+function routeTo(item){
+  const orig=userLoc||CENTER, km=map.distance(orig,[item.lat,item.lng])/1000;
+  if(routeLine) map.removeLayer(routeLine);
+  routeLine=L.polyline([orig,[item.lat,item.lng]],{color:"#2563eb",weight:4,dashArray:"7,7"}).addTo(map);
+  map.fitBounds(routeLine.getBounds(),{padding:[50,50]});
+  barTxt.innerHTML=`<b>${item.title}:</b> ${fmt(km)} (${userLoc?"GPS":"bartamaha"}) • ~${Math.max(1,Math.round(km/30*60))} daq`;
+  gmapsLink.href=mapsUrl(item.lat,item.lng);
+  bar.style.display="flex";
+}
+closeBar.onclick=()=>{if(routeLine){map.removeLayer(routeLine);routeLine=null;}bar.style.display="none";};
 
-  document.getElementById("toggleLayer").onclick = (e) => {
-    if (isSat) { map.removeLayer(satLayer); streetLayer.addTo(map); e.target.textContent = "Sat"; }
-    else { map.removeLayer(streetLayer); satLayer.addTo(map); e.target.textContent = "Map"; }
-    isSat = !isSat;
-  };
-
-  function fmtDist(km) {
-    return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(2)} km`;
-  }
-
-  function getGps(cb) {
-    if (!navigator.geolocation) { cb && cb(null); return; }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        userLoc = [pos.coords.latitude, pos.coords.longitude];
-        if (userMarker) map.removeLayer(userMarker);
-        userMarker = L.circleMarker(userLoc, { radius: 8, color: "#fff", weight: 2, fillColor: "#2563eb", fillOpacity: 1 }).addTo(map).bindPopup("Goobtaada GPS");
-        renderMarkers();
-        cb && cb(userLoc);
-      },
-      () => cb && cb(null),
-      { enableHighAccuracy: true, timeout: 9000 }
-    );
-  }
-
-  document.getElementById("gpsBtn").onclick = () => {
-    getGps((loc) => {
-      if (loc) map.setView(loc, 15);
-      else alert("GPS lama helin; bartamaha Kismaayo ayaa tixraac ah.");
-    });
-  };
-
-  function guideTo(item) {
-    const origin = userLoc || CENTER;
-    const dest = [item.lat, item.lng];
-    const distKm = map.distance(origin, dest) / 1000;
-
-    if (routeLine) map.removeLayer(routeLine);
-    routeLine = L.polyline([origin, dest], { color: "#2563eb", weight: 4, dashArray: "8,8" }).addTo(map);
-    map.fitBounds(routeLine.getBounds(), { padding: [55, 55] });
-
-    const originLabel = userLoc ? "GPS-kaaga" : "bartamaha Kismaayo";
-    document.getElementById("routeText").innerHTML =
-      `<strong>${item.title}:</strong> Wuxuu u jiraa <strong>${fmtDist(distKm)}</strong> (${originLabel})`;
-    document.getElementById("gmapsBtn").href = userLoc
-      ? `https://www.google.com/maps/dir/?api=1&origin=${origin[0]},${origin[1]}&destination=${item.lat},${item.lng}&travelmode=driving`
-      : `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=driving`;
-    document.getElementById("routeBar").style.display = "flex";
-  }
-
-  document.getElementById("clearRoute").onclick = () => {
-    if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
-    document.getElementById("routeBar").style.display = "none";
-  };
-
-  const markerGroup = L.layerGroup().addTo(map);
-
-  function renderMarkers() {
-    markerGroup.clearLayers();
-    const ref = userLoc || CENTER;
-    const refLabel = userLoc ? "GPS-kaaga" : "bartamaha";
-
-    listings
-      .filter(x => activeCat === "Dhammaan" || x.cat === activeCat)
-      .forEach(item => {
-        const distKm = map.distance(ref, [item.lat, item.lng]) / 1000;
-        const liked = !!likes[item.id];
-        const msg = encodeURIComponent(`Salaan Mohamed, waxaan rabaa: ${item.title} (${item.price}) — cabirka: ${fmtDist(distKm)} (${refLabel}).`);
-        const waUrl = `https://wa.me/${PHONE}?text=${msg}`;
-
-        const icon = L.divIcon({
-          className: "",
-          html: `<div class="price-pin ${item.kind === "sale" ? "pin-sale" : "pin-rent"}">${item.price}</div>`,
-          iconSize: [0, 0]
-        });
-
-        const adminBtns = isAdmin ? `
-          <button class="btn-amber" onclick="openEdit('${item.id}')">Beddel</button>
-          <button class="btn-red" onclick="deleteListing('${item.id}')">Tirtir</button>
-        ` : "";
-
-        const popupHtml = `
-          <div class="popup-card">
-            <div class="popup-title">${item.title}</div>
-            <div class="popup-price">${item.price} • ${item.cat}</div>
-            <div class="popup-meta">${item.desc || ""}<br><strong>Cabirka:</strong> ${fmtDist(distKm)} (${refLabel})</div>
-            <div class="popup-actions">
-              <button class="btn-gray" onclick="toggleLike('${item.id}')">${liked ? "❤️ Like" : "🤍 Like"}</button>
-              <a class="btn-green" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
-              ${adminBtns}
-            </div>
-          </div>
-        `;
-
-        const m = L.marker([item.lat, item.lng], { icon, draggable: false }).addTo(markerGroup).bindPopup(popupHtml);
-        m.on("click", () => {
-          if (!userLoc && navigator.geolocation) getGps(() => guideTo(item));
-          else guideTo(item);
-        });
-      });
-  }
-
-  window.toggleLike = (id) => {
-    likes[id] = !likes[id];
-    localStorage.setItem("gr_likes", JSON.stringify(likes));
-    renderMarkers();
-  };
-
-  document.querySelectorAll(".chip").forEach(chip => {
-    chip.onclick = () => {
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      chip.classList.add("active");
-      activeCat = chip.dataset.cat;
-      renderMarkers();
-    };
+const group=L.layerGroup().addTo(map);
+function drawPins(){
+  group.clearLayers();
+  const ref=userLoc||CENTER;
+  listings.filter(x=>cat==="Dhammaan"||x.cat===cat).forEach(it=>{
+    const km=map.distance(ref,[it.lat,it.lng])/1000;
+    const msg=encodeURIComponent(`Salaan Mohamed, waxaan rabaa: ${it.title} (${it.price}) - ${fmt(km)}.`);
+    const icon=L.divIcon({className:"",html:`<div class="pin ${it.kind}">${it.price}</div>`,iconSize:[0,0]});
+    const adm=isAdmin?`<button class="a" onclick="editItem('${it.id}')">Beddel</button><button class="r" onclick="delItem('${it.id}')">Tirtir</button>`:"";
+    const m=L.marker([it.lat,it.lng],{icon}).addTo(group).bindPopup(`
+      <div style="min-width:210px">
+        <b>${it.title}</b><br><span style="color:#16a34a;font-weight:800">${it.price}</span> • ${it.cat}<br>
+        <small>${it.desc||""} • <b>${fmt(km)}</b></small>
+        <div class="row" style="margin-top:7px">
+          <button class="b" onclick="goItem('${it.id}')">Wadada</button>
+          <a class="btn b" href="${mapsUrl(it.lat,it.lng)}" target="_blank" rel="noopener">Tag Guriga</a>
+          <button class="g" onclick="likeItem('${it.id}')">${likes[it.id]?"❤️":"🤍"} Like</button>
+          <a class="btn gr" href="https://wa.me/${PHONE}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
+          ${adm}
+        </div>
+      </div>`);
+    m.on("click",()=>{if(!userLoc)getGps(()=>routeTo(it));else routeTo(it);});
   });
+}
+window.goItem=id=>{const it=listings.find(x=>x.id===id);if(it){if(!userLoc)getGps(()=>routeTo(it));else routeTo(it);}};
+window.likeItem=id=>{likes[id]=!likes[id];localStorage.setItem("hc_likes",JSON.stringify(likes));drawPins();};
 
-  // Admin qarsoon: 5 tap cinwaanka ama ?admin=1
-  let brandTaps = 0;
-  const pinModal = document.getElementById("pinModal");
-  document.getElementById("brandTitle").onclick = () => {
-    if (isAdmin) return;
-    brandTaps++;
-    if (brandTaps >= 5) {
-      brandTaps = 0;
-      document.getElementById("pinInput").value = "";
-      pinModal.style.display = "flex";
-    }
-  };
-  document.getElementById("pinClose").onclick = () => pinModal.style.display = "none";
-  document.getElementById("pinSubmit").onclick = () => {
-    if (document.getElementById("pinInput").value.trim() === ADMIN_PIN) {
-      isAdmin = true;
-      sessionStorage.setItem("gr_admin", "1");
-      pinModal.style.display = "none";
-      syncAdmin();
-    } else {
-      alert("PIN-ka waa khalad.");
-    }
-  };
+cats.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{cats.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");cat=c.dataset.c;drawPins();});
 
-  function syncAdmin() {
-    document.getElementById("adminBar").style.display = isAdmin ? "flex" : "none";
-    document.getElementById("adminSecretBtn").style.display = isAdmin ? "inline-block" : "none";
-    renderMarkers();
-  }
-  syncAdmin();
+reqBtn.onclick=()=>reqModal.style.display="flex";
+closeReq.onclick=()=>reqModal.style.display="none";
+sendReq.onclick=()=>{
+  const txt=encodeURIComponent(`Codsi Guri:\nMagaca: ${rName.value||"Macmiil"}\nNooca: ${rType.value}\nCabirka: ${rDist.value||"-"}\nFaahfaahin: ${rNote.value||"-"}`);
+  window.open(`https://wa.me/${PHONE}?text=${txt}`,"_blank","noopener"); reqModal.style.display="none";
+};
 
-  document.getElementById("exitAdminBtn").onclick = () => {
-    isAdmin = false;
-    sessionStorage.removeItem("gr_admin");
-    if (tempPickMarker) { map.removeLayer(tempPickMarker); tempPickMarker = null; }
-    syncAdmin();
-  };
+title.onclick=()=>{if(!isAdmin&&++taps>=5){taps=0;pinInp.value="";pinModal.style.display="flex";}};
+pinNo.onclick=()=>pinModal.style.display="none";
+pinOk.onclick=()=>{if(pinInp.value.trim()===PIN){isAdmin=true;pinModal.style.display="none";syncAdmin();}else alert("PIN khalad.");};
+function syncAdmin(){adminBar.style.display=isAdmin?"flex":"none";drawPins();}
+syncAdmin();
+exitAdmin.onclick=()=>{isAdmin=false;if(pickDot){map.removeLayer(pickDot);pickDot=null;}syncAdmin();};
 
-  map.on("click", (e) => {
-    if (!isAdmin) return;
-    document.getElementById("eLat").value = e.latlng.lat.toFixed(5);
-    document.getElementById("eLng").value = e.latlng.lng.toFixed(5);
-    if (tempPickMarker) map.removeLayer(tempPickMarker);
-    tempPickMarker = L.circleMarker([e.latlng.lat, e.latlng.lng], { radius: 7, color: "#f59e0b", fillColor: "#fef3c7", fillOpacity: 1 }).addTo(map);
-  });
+map.on("click",e=>{
+  if(!isAdmin) return;
+  eLat.value=e.latlng.lat.toFixed(5); eLng.value=e.latlng.lng.toFixed(5);
+  if(pickDot) map.removeLayer(pickDot);
+  pickDot=L.circleMarker(e.latlng,{radius:7,color:"#f59e0b",fillColor:"#fef3c7",fillOpacity:1}).addTo(map);
+});
 
-  const editModal = document.getElementById("editModal");
-  function openAddModal() {
-    document.getElementById("editModalTitle").textContent = "Ku dar Guri Cusub";
-    document.getElementById("editId").value = "";
-    document.getElementById("eTitle").value = "";
-    document.getElementById("ePrice").value = "";
-    document.getElementById("eDesc").value = "";
-    editModal.style.display = "flex";
-  }
-  document.getElementById("openAddModal").onclick = openAddModal;
-  document.getElementById("adminSecretBtn").onclick = openAddModal;
-  document.getElementById("closeEditBtn").onclick = () => editModal.style.display = "none";
+addBtn.onclick=()=>{eHead.textContent="Ku dar Guri";eId.value="";eTitle.value="";ePrice.value="";eDesc.value="";eLat.value=CENTER[0];eLng.value=CENTER[1];editModal.style.display="flex";};
+closeEdit.onclick=()=>editModal.style.display="none";
+window.editItem=id=>{if(!isAdmin)return;const it=listings.find(x=>x.id===id);if(!it)return;eHead.textContent="Beddel Guri";eId.value=it.id;eTitle.value=it.title;ePrice.value=it.price;eCat.value=it.cat;eKind.value=it.kind;eDesc.value=it.desc||"";eLat.value=it.lat;eLng.value=it.lng;editModal.style.display="flex";};
+window.delItem=id=>{if(!isAdmin)return;listings=listings.filter(x=>x.id!==id);drawPins();};
+saveEdit.onclick=()=>{
+  if(!isAdmin)return;
+  const lat=parseFloat(eLat.value),lng=parseFloat(eLng.value);
+  if(!eTitle.value.trim()||!ePrice.value.trim()||isNaN(lat)||isNaN(lng))return alert("Buuxi xogta.");
+  const obj={id:eId.value||("g"+Date.now()),title:eTitle.value.trim(),price:ePrice.value.trim(),cat:eCat.value,kind:eKind.value,desc:eDesc.value.trim(),lat,lng};
+  listings=eId.value?listings.map(x=>x.id===eId.value?obj:x):[...listings,obj];
+  editModal.style.display="none"; drawPins();
+};
+copyBtn.onclick=()=>{if(!isAdmin)return;const s=JSON.stringify(listings,null,2);navigator.clipboard.writeText(s).then(()=>alert("JSON waa la koobiyay. Ku beddel DEFAULT_LISTINGS.")).catch(()=>prompt("JSON:",s));};
 
-  window.openEdit = (id) => {
-    if (!isAdmin) return;
-    const item = listings.find(x => x.id === id);
-    if (!item) return;
-    document.getElementById("editModalTitle").textContent = "Wax ka beddel Guri";
-    document.getElementById("editId").value = item.id;
-    document.getElementById("eTitle").value = item.title;
-    document.getElementById("ePrice").value = item.price;
-    document.getElementById("eCat").value = item.cat;
-    document.getElementById("eKind").value = item.kind;
-    document.getElementById("eDesc").value = item.desc || "";
-    document.getElementById("eLat").value = item.lat;
-    document.getElementById("eLng").value = item.lng;
-    editModal.style.display = "flex";
-  };
-
-  window.deleteListing = (id) => {
-    if (!isAdmin) return;
-    listings = listings.filter(x => x.id !== id);
-    renderMarkers();
-  };
-
-  document.getElementById("saveEditBtn").onclick = () => {
-    if (!isAdmin) return;
-    const id = document.getElementById("editId").value;
-    const title = document.getElementById("eTitle").value.trim();
-    const price = document.getElementById("ePrice").value.trim();
-    const lat = parseFloat(document.getElementById("eLat").value);
-    const lng = parseFloat(document.getElementById("eLng").value);
-    if (!title || !price || Number.isNaN(lat) || Number.isNaN(lng)) return alert("Buuxi xogta saxda ah.");
-
-    const payload = {
-      id: id || ("g" + Date.now()),
-      title,
-      price,
-      cat: document.getElementById("eCat").value,
-      kind: document.getElementById("eKind").value,
-      desc: document.getElementById("eDesc").value.trim(),
-      lat,
-      lng
-    };
-
-    if (id) {
-      listings = listings.map(x => x.id === id ? payload : x);
-    } else {
-      listings.push(payload);
-    }
-    editModal.style.display = "none";
-    renderMarkers();
-  };
-
-  document.getElementById("copyJsonBtn").onclick = () => {
-    if (!isAdmin) return;
-    const txt = JSON.stringify(listings, null, 2);
-    navigator.clipboard.writeText(txt)
-      .then(() => alert("JSON waa la koobiyay! Ku beddel DEFAULT_LISTINGS ee index.html (GitHub)."))
-      .catch(() => prompt("Koobiyay:", txt));
-  };
-
-  renderMarkers();
-  setTimeout(() => map.invalidateSize((function () {
-  const PHONE = "252616234670";
-  const modal = document.getElementById("patchReqModal");
-  const openBtn = document.getElementById("openReq") || document.querySelector("[data-open-req]");
-  const closeBtn = document.getElementById("pCloseReq");
-  const sendBtn = document.getElementById("pSendReq");
-
-  if (!openBtn && modal) {
-    const header = document.querySelector("header .row, header");
-    if (header) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = "Codso Guri";
-      b.style.cssText = "background:#16a34a;color:#fff;border:0;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;";
-      b.onclick = () => { modal.style.display = "flex"; };
-      header.appendChild(b);
-    }
-  }
-  if (openBtn && modal) openBtn.addEventListener("click", () => { modal.style.display = "flex"; });
-  if (closeBtn && modal) closeBtn.addEventListener("click", () => { modal.style.display = "none"; });
-  if (sendBtn && modal) {
-    sendBtn.addEventListener("click", () => {
-      const name = (document.getElementById("pReqName")?.value || "Macmiil").trim();
-      const type = document.getElementById("pReqType")?.value || "Guri";
-      const dist = (document.getElementById("pReqDist")?.value || "Aan la sheegin").trim();
-      const note = (document.getElementById("pReqNote")?.value || "").trim();
-      const msg = encodeURIComponent(
-        `Salaan Mohamed (Codsi Cusub):\nMagaca: ${name}\nNooca: ${type}\nCabirka: ${dist}\nFaahfaahin: ${note}`
-      );
-      window.open(`https://wa.me/${PHONE}?text=${msg}`, "_blank", "noopener");
-      modal.style.display = "none";
-    });
-  }
-})();
-), 300);
+drawPins();
+setTimeout(()=>map.invalidateSize(),250);
 </script>
 </body>
 </html>
