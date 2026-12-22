@@ -13,7 +13,7 @@
     .sub{font-size:11px;color:#475569}
     .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
     button,a.btn,input,select,textarea{border:0;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none}
-    .g{background:#e2e8f0;color:#0f172a}.b{background:#2563eb;color:#fff}.gr{background:#16a34a;color:#fff}.a{background:#f59e0b;color:#0f172a}.r{background:#dc2626;color:#fff}
+    .g{background:#e2e8f0;color:#0f172a}.b{background:#2563eb;color:#fff}.gr{background:#16a34a;color:#fff}.a{background:#f59e0b;color:#0f172a}.r{background:#dc2626;color:#fff}.p{background:#7c3aed;color:#fff}
     .cats{background:#fff;border-bottom:1px solid #e2e8f0;padding:7px 12px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
     .chip{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
     .chip.active{background:#0f172a;color:#fff;border-color:#0f172a}
@@ -24,9 +24,10 @@
     .pin{padding:3px 9px;border-radius:999px;color:#fff;font-weight:800;font-size:12px;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);white-space:nowrap;transform:translate(-50%,-100%)}
     .rent{background:#2563eb}.sale{background:#16a34a}
     .bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:2000}
-    .box{background:#fff;border-radius:14px;width:100%;max-width:400px;padding:15px;max-height:90vh;overflow:auto}
+    .box{background:#fff;border-radius:14px;width:100%;max-width:420px;padding:15px;max-height:90vh;overflow:auto}
     .box h3{margin:0 0 10px;font-size:15px}
     .box input,.box select,.box textarea{width:100%;border:1px solid #cbd5e1;font-weight:500;margin-bottom:8px}
+    .thumb{width:100%;height:140px;object-fit:cover;border-radius:10px;margin:6px 0;border:1px solid #e2e8f0}
   </style>
 </head>
 <body>
@@ -38,6 +39,7 @@
   <div class="row">
     <button class="g" id="gpsBtn">GPS</button>
     <button class="g" id="layerBtn">Map</button>
+    <button class="g" id="listBtn">Liiska</button>
     <button class="gr" id="reqBtn">Codso Guri</button>
   </div>
 </header>
@@ -59,15 +61,26 @@
 </div>
 
 <div id="adminBar">
-  <span><b>Admin:</b> Taabo khariidda si aad u qaadato Lat/Lng.</span>
+  <span id="admStatus"><b>Admin:</b> Taabo khariidda si aad u qaadato Lat/Lng.</span>
   <div class="row">
     <button class="b" id="addBtn">+ Ku dar</button>
+    <button class="p" id="boxModeBtn">⬛ 4-gees</button>
+    <button class="g" id="lockBtn">🔓 Furan</button>
     <button class="a" id="copyBtn">Copy JSON</button>
     <button class="g" id="exitAdmin">Ka bax</button>
   </div>
 </div>
 
 <div id="map"></div>
+
+<!-- Liiska Warbixinta -->
+<div id="listDrawer" style="display:none;position:fixed;left:0;right:0;bottom:0;max-height:58vh;overflow:auto;background:#fff;border-top:2px solid #2563eb;padding:12px;z-index:1900;box-shadow:0 -6px 20px rgba(0,0,0,.15)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <b>Warbixinta Guryaha</b>
+    <button class="g" id="closeList">Xir</button>
+  </div>
+  <div id="listBody"></div>
+</div>
 
 <!-- Codso Guri Modal -->
 <div class="bg" id="reqModal">
@@ -106,10 +119,20 @@
     <select id="eCat"><option>Guri</option><option>Apartment</option><option>Dhul</option><option>Dukaan</option></select>
     <select id="eKind"><option value="rent">Kiro (Buluug)</option><option value="sale">Iib (Cagaar)</option></select>
     <textarea id="eDesc" rows="2" placeholder="Faahfaahin"></textarea>
-    <input id="eLat" placeholder="Latitude" />
-    <input id="eLng" placeholder="Longitude" />
+    <label style="font-size:11px;font-weight:700;color:#475569">Sawirka Guriga (ka soo geli taleefanka):</label>
+    <input type="file" id="ePhoto" accept="image/*" />
+    <img id="ePrev" class="thumb" style="display:none" />
+    <div class="row" style="margin-bottom:6px">
+      <input id="eLat" placeholder="Latitude" style="flex:1;margin:0" />
+      <input id="eLng" placeholder="Longitude" style="flex:1;margin:0" />
+    </div>
+    <label style="font-size:11px;font-weight:700;color:#475569">Cabirka 4-geeska (mitir - ikhtiyaari):</label>
+    <div class="row" style="margin-bottom:8px">
+      <input id="eW" type="number" placeholder="Ballac (m) tusaale 20" style="flex:1;margin:0" />
+      <input id="eH" type="number" placeholder="Dherer (m) tusaale 25" style="flex:1;margin:0" />
+    </div>
     <div class="row">
-      <button class="gr" id="saveEdit" style="flex:1">Kaydi</button>
+      <button class="gr" id="saveEdit" style="flex:1">Kaydi & Quful</button>
       <button class="g" id="closeEdit">Xir</button>
     </div>
   </div>
@@ -119,14 +142,14 @@
 <script>
 const PHONE="252616234670", CENTER=[-0.3582,42.5454], PIN="2026";
 const DEFAULT_LISTINGS=[
-  {id:"g1",title:"Guri • Farjano",price:"$300/bil",cat:"Guri",kind:"rent",desc:"3 qol, 2 musqul",lat:-0.3555,lng:42.5485},
-  {id:"g2",title:"Apartment • Bartamaha",price:"$200/bil",cat:"Apartment",kind:"rent",desc:"Biyo & koronto",lat:-0.3610,lng:42.5455},
-  {id:"g3",title:"Dhul • Kooshin",price:"$28,000",cat:"Dhul",kind:"sale",desc:"20x25m",lat:-0.3480,lng:42.5540}
+  {id:"g1",title:"Guri • Farjano",price:"$300/bil",cat:"Guri",kind:"rent",desc:"3 qol, 2 musqul",lat:-0.3555,lng:42.5485,w:20,h:20,photo:""},
+  {id:"g2",title:"Apartment • Bartamaha",price:"$200/bil",cat:"Apartment",kind:"rent",desc:"Biyo & koronto",lat:-0.3610,lng:42.5455,w:15,h:15,photo:""},
+  {id:"g3",title:"Dhul • Kooshin",price:"$28,000",cat:"Dhul",kind:"sale",desc:"20x25m",lat:-0.3480,lng:42.5540,w:20,h:25,photo:""}
 ];
-let listings=JSON.parse(JSON.stringify(DEFAULT_LISTINGS));
+let listings=JSON.parse(localStorage.getItem("hc_draft")||"null")||JSON.parse(JSON.stringify(DEFAULT_LISTINGS));
 let likes=JSON.parse(localStorage.getItem("hc_likes")||"{}");
 let cat="Dhammaan", isAdmin=new URLSearchParams(location.search).get("admin")==="1";
-let userLoc=null, userDot=null, routeLine=null, pickDot=null, taps=0;
+let isLocked=false, boxMode=false, userLoc=null, userDot=null, routeLine=null, pickDot=null, taps=0, tempPhoto="";
 
 const map=L.map("map").setView(CENTER,14);
 const sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19}).addTo(map);
@@ -136,6 +159,12 @@ layerBtn.onclick=()=>{if(isSat){map.removeLayer(sat);osm.addTo(map);layerBtn.tex
 
 const fmt=km=>km<1?Math.round(km*1000)+" m":km.toFixed(2)+" km";
 const mapsUrl=(lat,lng)=>userLoc?`https://www.google.com/maps/dir/?api=1&origin=${userLoc[0]},${userLoc[1]}&destination=${lat},${lng}&travelmode=driving`:`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
+
+function rectBounds(lat,lng,w,h){
+  const dLat=(Number(h||20)/2)/111320;
+  const dLng=(Number(w||20)/2)/(111320*Math.cos(lat*Math.PI/180));
+  return [[lat-dLat,lng-dLng],[lat+dLat,lng+dLng]];
+}
 
 function getGps(cb){
   if(!navigator.geolocation) return cb&&cb(null);
@@ -167,10 +196,22 @@ function drawPins(){
     const km=map.distance(ref,[it.lat,it.lng])/1000;
     const msg=encodeURIComponent(`Salaan Mohamed, waxaan rabaa: ${it.title} (${it.price}) - ${fmt(km)}.`);
     const icon=L.divIcon({className:"",html:`<div class="pin ${it.kind}">${it.price}</div>`,iconSize:[0,0]});
+    const imgHtml=it.photo?`<img src="${it.photo}" class="thumb" />`:"";
+    const sizeTxt=(it.w&&it.h)?` • ${it.w}m × ${it.h}m`:"";
     const adm=isAdmin?`<button class="a" onclick="editItem('${it.id}')">Beddel</button><button class="r" onclick="delItem('${it.id}')">Tirtir</button>`:"";
+
+    if(it.w && it.h){
+      L.rectangle(rectBounds(it.lat,it.lng,it.w,it.h),{
+        color:it.kind==="rent"?"#2563eb":"#16a34a",
+        weight:2,
+        fillOpacity:0.25
+      }).addTo(group);
+    }
+
     const m=L.marker([it.lat,it.lng],{icon}).addTo(group).bindPopup(`
-      <div style="min-width:210px">
-        <b>${it.title}</b><br><span style="color:#16a34a;font-weight:800">${it.price}</span> • ${it.cat}<br>
+      <div style="min-width:220px">
+        <b>${it.title}</b><br><span style="color:#16a34a;font-weight:800">${it.price}</span> • ${it.cat}${sizeTxt}<br>
+        ${imgHtml}
         <small>${it.desc||""} • <b>${fmt(km)}</b></small>
         <div class="row" style="margin-top:7px">
           <button class="b" onclick="goItem('${it.id}')">Wadada</button>
@@ -180,13 +221,35 @@ function drawPins(){
           ${adm}
         </div>
       </div>`);
-    m.on("click",()=>{if(!userLoc)getGps(()=>routeTo(it));else routeTo(it);});
+    m.on("click",()=>{if(!isLocked){if(!userLoc)getGps(()=>routeTo(it));else routeTo(it);}});
   });
 }
 window.goItem=id=>{const it=listings.find(x=>x.id===id);if(it){if(!userLoc)getGps(()=>routeTo(it));else routeTo(it);}};
 window.likeItem=id=>{likes[id]=!likes[id];localStorage.setItem("hc_likes",JSON.stringify(likes));drawPins();};
 
-cats.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{cats.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");cat=c.dataset.c;drawPins();});
+function renderList(){
+  const ref=userLoc||CENTER;
+  const rows=listings.filter(x=>cat==="Dhammaan"||x.cat===cat);
+  listBody.innerHTML=rows.map(it=>{
+    const km=map.distance(ref,[it.lat,it.lng])/1000;
+    const adm=isAdmin?`<button class="a" onclick="editItem('${it.id}')">Beddel</button><button class="r" onclick="delItem('${it.id}')">Tirtir</button>`:"";
+    return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${it.title}</b><span style="color:#16a34a;font-weight:800">${it.price}</span></div>
+      ${it.photo?`<img src="${it.photo}" class="thumb" />`:""}
+      <div style="font-size:12px;color:#475569;margin:4px 0">${it.cat} • ${it.kind==="rent"?"Kiro":"Iib"} • <b>${fmt(km)}</b> ${it.w&&it.h?`• ${it.w}m×${it.h}m`:""}</div>
+      <div style="font-size:12px;margin-bottom:6px">${it.desc||""}</div>
+      <div class="row">
+        <button class="b" onclick="goItem('${it.id}');listDrawer.style.display='none'">Wadada</button>
+        <a class="btn b" href="${mapsUrl(it.lat,it.lng)}" target="_blank" rel="noopener">Tag Guriga</a>
+        ${adm}
+      </div>
+    </div>`;
+  }).join("")||"<small>Wax guri ah kuma jiraan qaybtan.</small>";
+}
+listBtn.onclick=()=>{renderList();listDrawer.style.display="block";};
+closeList.onclick=()=>{listDrawer.style.display="none";};
+
+cats.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{cats.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));c.classList.add("active");cat=c.dataset.c;drawPins();renderList();});
 
 reqBtn.onclick=()=>reqModal.style.display="flex";
 closeReq.onclick=()=>reqModal.style.display="none";
@@ -200,26 +263,86 @@ pinNo.onclick=()=>pinModal.style.display="none";
 pinOk.onclick=()=>{if(pinInp.value.trim()===PIN){isAdmin=true;pinModal.style.display="none";syncAdmin();}else alert("PIN khalad.");};
 function syncAdmin(){adminBar.style.display=isAdmin?"flex":"none";drawPins();}
 syncAdmin();
-exitAdmin.onclick=()=>{isAdmin=false;if(pickDot){map.removeLayer(pickDot);pickDot=null;}syncAdmin();};
+exitAdmin.onclick=()=>{isAdmin=false;isLocked=false;boxMode=false;if(pickDot){map.removeLayer(pickDot);pickDot=null;}syncAdmin();};
+
+lockBtn.onclick=()=>{
+  isLocked=!isLocked;
+  lockBtn.textContent=isLocked?"🔒 Qufulan":"🔓 Furan";
+  admStatus.innerHTML=isLocked?"<b>Qufulan:</b> Meelna uma dhaqaaqayo.":"<b>Admin:</b> Taabo khariidda si aad u qaadato Lat/Lng.";
+};
+boxModeBtn.onclick=()=>{
+  if(isLocked) return alert("Marka hore fur qufulka!");
+  boxMode=!boxMode;
+  boxModeBtn.textContent=boxMode?"⬛ Taabo Goobta":"⬛ 4-gees";
+};
+
+ePhoto.onchange=e=>{
+  const f=e.target.files[0];
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{tempPhoto=r.result;ePrev.src=tempPhoto;ePrev.style.display="block";};
+  r.readAsDataURL(f);
+};
 
 map.on("click",e=>{
-  if(!isAdmin) return;
+  if(!isAdmin||isLocked) return;
   eLat.value=e.latlng.lat.toFixed(5); eLng.value=e.latlng.lng.toFixed(5);
   if(pickDot) map.removeLayer(pickDot);
   pickDot=L.circleMarker(e.latlng,{radius:7,color:"#f59e0b",fillColor:"#fef3c7",fillOpacity:1}).addTo(map);
+  if(boxMode){
+    boxMode=false; boxModeBtn.textContent="⬛ 4-gees";
+    eHead.textContent="Ku dar 4-gees / Guri"; eId.value=""; eTitle.value=""; ePrice.value=""; eDesc.value="";
+    eW.value="20"; eH.value="25"; tempPhoto=""; ePrev.style.display="none"; ePhoto.value="";
+    editModal.style.display="flex";
+  }
 });
 
-addBtn.onclick=()=>{eHead.textContent="Ku dar Guri";eId.value="";eTitle.value="";ePrice.value="";eDesc.value="";eLat.value=CENTER[0];eLng.value=CENTER[1];editModal.style.display="flex";};
+addBtn.onclick=()=>{
+  if(isLocked) return alert("Marka hore fur qufulka!");
+  eHead.textContent="Ku dar Guri";eId.value="";eTitle.value="";ePrice.value="";eDesc.value="";
+  eLat.value=CENTER[0];eLng.value=CENTER[1];eW.value="20";eH.value="20";
+  tempPhoto="";ePrev.style.display="none";ePhoto.value="";
+  editModal.style.display="flex";
+};
 closeEdit.onclick=()=>editModal.style.display="none";
-window.editItem=id=>{if(!isAdmin)return;const it=listings.find(x=>x.id===id);if(!it)return;eHead.textContent="Beddel Guri";eId.value=it.id;eTitle.value=it.title;ePrice.value=it.price;eCat.value=it.cat;eKind.value=it.kind;eDesc.value=it.desc||"";eLat.value=it.lat;eLng.value=it.lng;editModal.style.display="flex";};
-window.delItem=id=>{if(!isAdmin)return;listings=listings.filter(x=>x.id!==id);drawPins();};
+window.editItem=id=>{
+  if(!isAdmin)return;
+  const it=listings.find(x=>x.id===id);if(!it)return;
+  eHead.textContent="Beddel Guri";eId.value=it.id;eTitle.value=it.title;ePrice.value=it.price;
+  eCat.value=it.cat;eKind.value=it.kind;eDesc.value=it.desc||"";eLat.value=it.lat;eLng.value=it.lng;
+  eW.value=it.w||"";eH.value=it.h||"";
+  tempPhoto=it.photo||"";
+  if(tempPhoto){ePrev.src=tempPhoto;ePrev.style.display="block";}else{ePrev.style.display="none";}
+  editModal.style.display="flex";
+};
+window.delItem=id=>{
+  if(!isAdmin)return;
+  listings=listings.filter(x=>x.id!==id);
+  localStorage.setItem("hc_draft",JSON.stringify(listings));
+  drawPins();renderList();
+};
 saveEdit.onclick=()=>{
   if(!isAdmin)return;
   const lat=parseFloat(eLat.value),lng=parseFloat(eLng.value);
   if(!eTitle.value.trim()||!ePrice.value.trim()||isNaN(lat)||isNaN(lng))return alert("Buuxi xogta.");
-  const obj={id:eId.value||("g"+Date.now()),title:eTitle.value.trim(),price:ePrice.value.trim(),cat:eCat.value,kind:eKind.value,desc:eDesc.value.trim(),lat,lng};
+  const obj={
+    id:eId.value||("g"+Date.now()),
+    title:eTitle.value.trim(),
+    price:ePrice.value.trim(),
+    cat:eCat.value,
+    kind:eKind.value,
+    desc:eDesc.value.trim(),
+    lat,lng,
+    w:eW.value?Number(eW.value):0,
+    h:eH.value?Number(eH.value):0,
+    photo:tempPhoto
+  };
   listings=eId.value?listings.map(x=>x.id===eId.value?obj:x):[...listings,obj];
-  editModal.style.display="none"; drawPins();
+  localStorage.setItem("hc_draft",JSON.stringify(listings));
+  isLocked=true; lockBtn.textContent="🔒 Qufulan";
+  editModal.style.display="none";
+  drawPins(); renderList();
+  map.setView([lat,lng],17);
 };
 copyBtn.onclick=()=>{if(!isAdmin)return;const s=JSON.stringify(listings,null,2);navigator.clipboard.writeText(s).then(()=>alert("JSON waa la koobiyay. Ku beddel DEFAULT_LISTINGS.")).catch(()=>prompt("JSON:",s));};
 
