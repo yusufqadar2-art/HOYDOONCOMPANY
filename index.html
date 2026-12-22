@@ -411,7 +411,41 @@
   };
 
   renderMarkers();
-  setTimeout(() => map.invalidateSize(), 300);
+  setTimeout(() => map.invalidateSize((function () {
+  const PHONE = "252616234670";
+  const modal = document.getElementById("patchReqModal");
+  const openBtn = document.getElementById("openReq") || document.querySelector("[data-open-req]");
+  const closeBtn = document.getElementById("pCloseReq");
+  const sendBtn = document.getElementById("pSendReq");
+
+  if (!openBtn && modal) {
+    const header = document.querySelector("header .row, header");
+    if (header) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = "Codso Guri";
+      b.style.cssText = "background:#16a34a;color:#fff;border:0;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;";
+      b.onclick = () => { modal.style.display = "flex"; };
+      header.appendChild(b);
+    }
+  }
+  if (openBtn && modal) openBtn.addEventListener("click", () => { modal.style.display = "flex"; });
+  if (closeBtn && modal) closeBtn.addEventListener("click", () => { modal.style.display = "none"; });
+  if (sendBtn && modal) {
+    sendBtn.addEventListener("click", () => {
+      const name = (document.getElementById("pReqName")?.value || "Macmiil").trim();
+      const type = document.getElementById("pReqType")?.value || "Guri";
+      const dist = (document.getElementById("pReqDist")?.value || "Aan la sheegin").trim();
+      const note = (document.getElementById("pReqNote")?.value || "").trim();
+      const msg = encodeURIComponent(
+        `Salaan Mohamed (Codsi Cusub):\nMagaca: ${name}\nNooca: ${type}\nCabirka: ${dist}\nFaahfaahin: ${note}`
+      );
+      window.open(`https://wa.me/${PHONE}?text=${msg}`, "_blank", "noopener");
+      modal.style.display = "none";
+    });
+  }
+})();
+), 300);
 </script>
 </body>
 </html>
